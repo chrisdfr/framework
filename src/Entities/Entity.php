@@ -7,6 +7,8 @@
  * Classe de base pour toutes les entités.
  */
 
+declare(strict_types=1);
+
 namespace ChrisDfr\Framework\Entities;
 
 use ChrisDfr\Framework\Entities\Traits\Hydrator;
@@ -18,12 +20,13 @@ abstract class Entity
 	
 	// Identifiant unique de l'entité
 	public int $id {
-		set {
-			if($value > 0) {
-				$this->id = $value;
+		set(int|string $value) {
+			if(filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])) {
+				$this->id = filter_var($value, FILTER_VALIDATE_INT);
 			}
 		}
 	}
+
 	// Tableau des éventuelles erreurs
 	public protected(set) array $errors = [];
 	

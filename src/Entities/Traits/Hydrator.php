@@ -7,6 +7,8 @@
  * Permet d'initialiser les différents attributs d'un objet
  */
 
+declare(strict_types=1);
+
 namespace ChrisDfr\Framework\Entities\Traits;
 
 use PropertyHookType;
@@ -26,18 +28,20 @@ trait Hydrator
 		$rClass = new ReflectionClass(static::class);
 		
 		foreach($data as $key => $value) {
-			$rProp = $rClass->getProperty($key);
+            $method = "set" . ucfirst($key);
 
-			if($rProp->hasHook(PropertyHookType::Set)) {
-				$this->$key = $value;
-			}
-			else {
-				$method = "set" . ucfirst($key);
-			
-				if(is_callable(array($this, $method))) {
-					$this->$method($value);
-				}
-			}
+            if(is_callable(array($this, $method))) {
+                $this->$method($value);
+            }
+            else {
+                if(property_exists($this, $key)) {
+                    $rProp = $rClass->getProperty($key);
+
+                    if($rProp->hasHook(\PropertyHookType::Set)) {
+                        $this->$key = $value;
+                    }
+                }
+            }
 		}
 	}
 	
