@@ -13,6 +13,7 @@ namespace ChrisDfr\Framework\Handlers;
 
 use ChrisDfr\Framework\ApplicationComponent;
 use ChrisDfr\Framework\Handlers\Enums\State;
+use ErrorException;
 use RuntimeException;
 use Throwable;
 use ValueError;
@@ -41,7 +42,7 @@ abstract class Error extends ApplicationComponent
                 throw new ValueError("Le nom du fichier de log ne peut pas être une chaine de caractère vide");
             }
             
-            $fp = @fopen($value, "w");
+            $fp = @fopen($value, "a");
             
             if(!$fp) {
                 throw new RuntimeException("Impossible d'accèder au fichier de log (" . basename($value) . "): autorisation refusée");
@@ -126,18 +127,25 @@ abstract class Error extends ApplicationComponent
     /**
      * Définit une fonction pour la gestion des erreurs
      * 
-     * @param ?callable $callback
-     * [optionnel] La fonction à appeler quand une erreur se produit
      * @param int $error_levels = E_ALL
      * [optionnel] Le niveau d'erreur
      * @return ?callable
      */
-    /*
-    public static function setErrorHandler(?callable $callback, int $error_levels = E_ALL): ?callable
+    
+    public function setErrorHandler(int $error_levels = E_ALL): ?callable
     {
-        return set_error_handler($callback, $error_levels);
+        return set_error_handler([$this, "errorHandler"], $error_levels);
     }
-    */
+
+    /**
+     * Intercepte les erreurs lancées par php
+     * 
+     * @throws ErrorException
+     * 
+     * @return bool
+     */
+    abstract public function errorHandler(int $serrno, string $errstr, string $errfile, int $errline): bool;
+    
 
     /**
      * Définit une fonction pour la gestion d'exceptions 
